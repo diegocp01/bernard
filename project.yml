@@ -1,0 +1,115 @@
+name: Bernard
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "27.0"
+packages:
+  BernardCore:
+    path: BernardCore
+  WebRTC:
+    url: https://github.com/stasel/WebRTC.git
+    exactVersion: 159.0.0
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    SUPPORTS_MACCATALYST: NO
+    ENABLE_DEBUG_DYLIB: NO
+    BERNARD_ID: com.diegocp01.Bernard
+    BERNARD_GROUP: group.$(BERNARD_ID)
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  Bernard:
+    type: application
+    platform: iOS
+    sources: [App, Common]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(BERNARD_ID)
+        CODE_SIGN_ENTITLEMENTS: Shared.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Config/App.plist
+      properties:
+        CFBundleDisplayName: Bernard
+        BernardGroup: $(BERNARD_GROUP)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: Speak to Bernard during a voice session you start.
+        NSLocalNetworkUsageDescription: Connect to your Bernard server on your home network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UIBackgroundModes: [audio, screen-capture]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    dependencies:
+      - package: BernardCore
+      - package: WebRTC
+      - target: BernardWriting
+      - target: BernardControls
+  BernardWriting:
+    type: app-extension
+    platform: iOS
+    sources: [Action, Common/Snapshot.swift]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(BERNARD_ID).writing
+        CODE_SIGN_ENTITLEMENTS: Shared.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Config/Writing.plist
+      properties:
+        CFBundleDisplayName: Bernard
+        BernardGroup: $(BERNARD_GROUP)
+        NSLocalNetworkUsageDescription: Connect to your Bernard server on your home network.
+        NSExtension:
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+          NSExtensionPointIdentifier: com.apple.ui-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionViewController
+    dependencies:
+      - package: BernardCore
+  BernardControls:
+    type: app-extension
+    platform: iOS
+    sources: [Controls, Common/StartVoice.swift]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(BERNARD_ID).controls
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Config/Controls.plist
+      properties:
+        CFBundleDisplayName: Bernard
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  BernardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests, Common, App/Intents.swift, App/Editor.swift, App/VoiceSession.swift, App/ScreenSession.swift]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(BERNARD_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - package: BernardCore
+      - package: WebRTC
+schemes:
+  Bernard:
+    build:
+      targets:
+        Bernard: all
+    test:
+      targets:
+        - BernardTests

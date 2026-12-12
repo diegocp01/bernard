@@ -1,0 +1,20 @@
+[project]
+name = "bernard-gateway"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.119,<1",
+    "httpx>=0.28,<1",
+    "pydantic>=2.12,<3",
+    "python-dotenv>=1.2,<2",
+    "uvicorn>=0.38,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.14,<1"]
+
+[tool.ruff]
+extend-exclude = [".uv-cache"]
+
+[tool.ruff.lint]
+extend-select = ["I", "BLE", "SIM"]

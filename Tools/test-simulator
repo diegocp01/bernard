@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Run on a booted iPhone simulator without a debugger. Always starts its own mock gateway.
+set -eu
+cd "${0:A:h}/.."
+id=${1:?Usage: Tools/test-simulator SIMULATOR_UDID}
+build="$PWD/.build/Xcode"
+dev="$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer"
+dir="$build/Build/Products/Debug-iphonesimulator"
+xcodebuild -project Bernard.xcodeproj -scheme Bernard -derivedDataPath "$build" -destination "id=$id" build-for-testing
+stage=$(mktemp -d)
+./Mac/install.command --stage-only "$stage"
+cd "$stage"
+BERNARD_PORT=18184 BERNARD_MODE=mock BERNARD_HOST=127.0.0.1 OPENAI_API_KEY="" ./.venv/bin/python server.py &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+for i in {1..25}; do
+    curl -s --max-time 1 -o /dev/null http://127.0.0.1:18184/usage && break
+    sleep 0.2
+done
+kill -0 "$server"
+SIMCTL_CHILD_BERNARD_TEST_TOKEN="$(sed -n 's/^BERNARD_TOKEN=//p' .env)" \
+SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$dir:$dev/Library/Frameworks:$dev/Library/PrivateFrameworks" \
+SIMCTL_CHILD_DYLD_LIBRARY_PATH="$dev/usr/lib" \
+xcrun simctl spawn "$id" "$dev/Library/Xcode/Agents/xctest" "$dir/BernardTests.xctest"

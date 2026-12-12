@@ -1,0 +1,15 @@
+.DS_Store
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.sqlite*
+*.log
+*.pem
+*.key

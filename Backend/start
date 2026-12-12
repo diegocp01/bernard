@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+export UV_CACHE_DIR="${UV_CACHE_DIR:-$PWD/.uv-cache}"
+exec uv run --locked --no-dev python server.py
