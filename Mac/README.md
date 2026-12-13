@@ -51,3 +51,14 @@ Paste this prompt into Codex on the server Mac.
 - Check the process with `launchctl print "gui/$(id -u)/com.bernard.personal-server"`. If startup fails, stop the login agent, change to the installed directory and run `./.venv/bin/python server.py` to see errors.
 - Stop the login agent with `launchctl bootout "gui/$(id -u)/com.bernard.personal-server"`. To uninstall, remove only `~/Library/LaunchAgents/com.bernard.personal-server.plist` and the installed Bernard folder in Finder. Disable only the Serve route created for Bernard. Revoke unused API keys.
 - Never reuse another user's server token. If a pairing token leaks, replace it with a new random value in the installed file, restart and pair again.
+
+## Temporary Wi-Fi server
+
+On a Mac with [uv](https://docs.astral.sh/uv/getting-started/installation/), open **Mac/serve-local.command** from the checkout. This starts the server on the private IPv4 address of en0, port 8000. Use a trusted home Wi-Fi network. No router port forwarding, Tailscale, or system-wide certificate installation is needed. Keep the Mac awake. This mode reads the checkout's ignored `Backend/.env` and is independent of the login agent above. First run defaults to mock mode. For paid requests use the [live server settings](../Backend/README.md#connect-an-iphone) and restart.
+
+1. After installing the app, put your iPhone and Mac on the same Wi-Fi. Enable [Universal Clipboard](https://support.apple.com/en-us/102430) on your own devices.
+2. Open **Mac/copy-pairing.command**. The code includes the private server address, certificate fingerprint and app token. Keep it private. Never paste it in a chat or issue.
+3. In Bernard → Settings, paste into **Bernard pairing token**. Check the automatically filled address and tap **Test connection & check usage**. Allow Local Network access when prompted. Confirm the expected mode, switch off **Offline demo**, then tap **Save**. Overwrite the clipboard.
+4. Stop a foreground server with Control-C. If you started this checkout via a temporary launchctl job named `com.bernard.wifi-test`, stop it with `launchctl remove com.bernard.wifi-test`. Restart the command and pair again if the IP changes or the certificate renews. Keep the API key and pairing token separate. Rotate the server token if the pairing code is exposed.
+
+The pairing code is kept in the shared Keychain. The client checks the pinned certificate against the configured IP and port and [evaluates server trust](https://developer.apple.com/documentation/security/preventing-insecure-network-connections). Standard HTTPS deployments keep their usual system trust settings.

@@ -146,7 +146,7 @@ def create_app(config: Config, transport=None):
             size = request.headers.get("content-length", "")
             if not size.isdecimal() or "transfer-encoding" in request.headers:
                 return error(411, "A fixed Content-Length is required.")
-            if len(size) > 8 or int(size) > 5 * 1024 * 1024:
+            if len(size) > 8 or int(size) > 7 * 1024 * 1024:
                 return error(413, "Request too large.")
             if (
                 request.headers.get("content-type", "").split(";")[0]

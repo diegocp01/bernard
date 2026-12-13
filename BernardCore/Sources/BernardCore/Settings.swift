@@ -78,6 +78,7 @@ public enum Pairing {
         guard !value.isEmpty, !value.hasPrefix("sk-"), !value.contains(where: { $0.isWhitespace }) else {
             throw ClientError.unpaired
         }
+        if value.contains("|"), LocalPairing(value)?.server != server { throw ClientError.unpaired }
         try Vault.put("pairing", JSONEncoder().encode(Token(server: server, value: value)))
     }
     public static func forget() { Vault.remove("pairing") }

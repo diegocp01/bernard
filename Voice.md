@@ -28,3 +28,16 @@ Voice launch opens Bernard. iOS may require unlocking. For an immediate view of 
 - [ ] Cancel the sharing picker. Confirm no active capture. Approve it and ask about a harmless screen in another app. Change the screen, ask again, then stop via iOS and verify capture ends in Bernard.
 - [ ] Confirm blank or protected content is unavailable. Try a question after stopping sharing. Bernard should receive no new frame.
 - [ ] Check disconnects, the five-minute cutoff and the microphone and capture indicators after stopping both sessions.
+
+## One question with GPT-6.3 Astra
+
+Create a shortcut named **Ask Astra**. For screen questions start with **Take Screenshot**. For audio alone omit that step.
+
+1. Add **Record Audio** and set recording to start immediately and finish on tap. Keep the question under a minute.
+2. Add **Ask Bernard with Audio**. Set Recording to the output of Record Audio. Expand the action and optionally set Screenshot to the output of Take Screenshot.
+3. Add **Show Result** or **Speak Text** and use the Bernard answer as input. Assign the shortcut to your Action Button or a Vocal Shortcut.
+4. With live mode enabled, ask a simple question in English or Spanish. Try again with a harmless screenshot. Verify that canceling the recording sends nothing.
+
+The [Responses API](https://developers.openai.com/api/docs/guides/audio-understanding) receives the recording as raw mono PCM together with the optional image. Bernard does no intermediate transcription. The [Astra model](https://developers.openai.com/api/docs/models/gpt-6.3-astra) returns text. Speak Text uses the iPhone voice. The **Talk** button still uses Realtime for continuous, interruptible conversation. A live audio question goes through your server to OpenAI and can incur API charges.
+
+Shortcuts controls its own recording. If it hands Bernard a memory-backed file, Bernard creates a protected temporary copy for decoding and removes it on completion. The server keeps the request in memory only. Record only what you intend to share.

@@ -32,7 +32,7 @@ TASKS = {
     ),
 }
 # Standard input and output USD per million tokens, excluding caching discounts.
-PRICES = {"gpt-5.4-mini": (0.75, 4.5), "gpt-5.4": (2.5, 15)}
+PRICES = {"gpt-5.4-mini": (0.75, 4.5), "gpt-5.4": (2.5, 15), "gpt-6.3-astra": (8, 40)}
 
 
 class Preferences(BaseModel):
@@ -51,12 +51,24 @@ class Preferences(BaseModel):
 
 
 class Ask(Preferences):
-    model: Literal["gpt-5.4-mini", "gpt-5.4"] = "gpt-5.4-mini"
+    model: Literal["gpt-5.4-mini", "gpt-5.4", "gpt-6.3-astra"] = "gpt-5.4-mini"
     action: str
     text: str = Field(default="", max_length=16000)
     question: str = Field(default="", max_length=8000)
     style: str = Field(default="", max_length=4000)
     image: str | None = Field(default=None, max_length=4 * 1024 * 1024)
+
+    # One minute of 16 kHz mono signed little-endian 16-bit PCM.
+    audio: str | None = Field(default=None, max_length=2_560_000)
+
+    @field_validator("audio")
+    @classmethod
+    def valid_audio(cls, encoded):
+        if encoded is not None:
+            pcm = base64.b64decode(encoded, validate=True)
+            if not pcm or len(pcm) % 2 or len(pcm) > 1_920_000:
+                raise ValueError("Expected 16-bit PCM")
+        return encoded
 
     @field_validator("image")
     @classmethod
@@ -69,8 +81,10 @@ class Ask(Preferences):
 
     @model_validator(mode="after")
     def check_task(self):
+        if self.audio and (self.action != "ask" or self.model != "gpt-6.3-astra"):
+            raise ValueError("Audio requires an Astra question")
         if self.action not in TASKS or not (
-            self.text.strip() or self.question.strip() or self.image
+            self.text.strip() or self.question.strip() or self.image or self.audio
         ):
             raise ValueError("Invalid task or missing input")
         return self
@@ -97,6 +111,15 @@ class Ask(Preferences):
                     "detail": "high",
                 }
             )
+        if self.audio:
+            instructions += "\nAnswer the user's spoken question directly. The image, if present, is only context."
+            content.append(
+                {
+                    "type": "input_audio",
+                    "audio_url": "data:audio/pcm;base64," + self.audio,
+                    "format": {"type": "audio/pcm", "sample_rate": 16000},
+                }
+            )
         body = {
             "model": self.model,
             "store": False,
@@ -104,6 +127,8 @@ class Ask(Preferences):
             "input": [{"role": "user", "content": content}],
             "max_output_tokens": 4096,
         }
+        if self.model == "gpt-6.3-astra":
+            body["reasoning"] = {"effort": "low"}
         if self.action == "factCheck":
             body.update(
                 tools=[{"type": "web_search", "search_context_size": "low"}],
@@ -170,8 +195,11 @@ def estimate(body):
     # conservative for text. Image and search costs are estimates.
     content = body["input"][0]["content"]
     inputs = len((body["instructions"] + content[0]["text"]).encode()) + 128
-    if len(content) > 1:
-        inputs += 5000
+    for item in content:
+        if item["type"] == "input_image":
+            inputs += 5000
+        if item["type"] == "input_audio":
+            inputs += 1200  # Reserve a full minute, including the audio multiplier.
     searches = body.get("max_tool_calls", 0)
     return cost(
         body["model"], inputs + 24000 * searches, body["max_output_tokens"], searches
