@@ -227,7 +227,9 @@ async def test_concurrent_reservations_and_restart(gateway):
 async def test_rate_and_upload_limits(gateway):
     async with gateway(rpm=2) as (client, sent):
         assert (
-            await client.post("/ask", json=ask, headers={"content-length": "6000000"})
+            await client.post(
+                "/ask", json=ask, headers={"content-length": str(7 * 1024 * 1024 + 1)}
+            )
         ).status_code == 413
         assert (await client.get("/usage")).status_code == 200
         assert (await client.post("/ask", json=ask)).status_code == 429
@@ -295,3 +297,28 @@ def test_token_cannot_double_as_api_key():
     key = secrets.token_urlsafe()
     with pytest.raises(ValueError):
         Config(token=key, key=key, mock=False)
+
+
+@pytest.mark.anyio
+async def test_native_audio_with_screenshot(gateway):
+    audio = base64.b64encode(b"\0\0" * 16000).decode()
+    data = {"model": "gpt-6.3-astra", "action": "ask", "image": jpeg, "audio": audio}
+    async with gateway(lambda _: response()) as (client, sent):
+        assert (await client.post("/ask", json=data)).status_code == 200
+        body = json.loads(sent[0].content)
+        assert body["model"] == "gpt-6.3-astra" and body["store"] is False
+        assert body["input"][0]["content"][-1] == {
+            "type": "input_audio",
+            "audio_url": "data:audio/pcm;base64," + audio,
+            "format": {"type": "audio/pcm", "sample_rate": 16000},
+        }
+        assert (await client.get("/usage")).json()["estimatedUSD"] == 0.012
+        for invalid in [
+            {"model": "gpt-5.4"},
+            {"action": "rewrite"},
+            {"audio": "bad!"},
+            {"audio": "AQ=="},
+            {"audio": ""},
+        ]:
+            assert (await client.post("/ask", json=data | invalid)).status_code == 422
+        assert len(sent) == 1

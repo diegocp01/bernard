@@ -1,3 +1,4 @@
+import AVFoundation
 import AppIntents
 import BernardCore
 import ImageIO
@@ -78,5 +79,76 @@ struct EditWithBernard: AppIntent {
         guard let action = AssistantAction(rawValue: task.rawValue), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { throw ClientError.badInput }
         return .result(value: try await APIClient(settings: .load()).ask(action, text: text))
+    }
+}
+
+
+/// A Shortcuts recording is the user's question. No speech-to-text step.
+struct AskAstraAudio: AppIntent {
+    static var title: LocalizedStringResource = "Ask Bernard with Audio"
+    static var description = IntentDescription("Send a spoken question of up to one minute and an optional screenshot to GPT-6.3 Astra.")
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+    @Parameter(title: "Recording", supportedContentTypes: [.audio]) var recording: IntentFile
+    @Parameter(title: "Screenshot", supportedContentTypes: [.image]) var screenshot: IntentFile?
+    static var parameterSummary: some ParameterSummary {
+        Summary("Ask Bernard with \(\.$recording)") { \.$screenshot }
+    }
+
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        let pcm = try await SpokenQuestion.decode(recording)
+        let image = try screenshot.map { try Snapshot.jpeg($0.data) }
+        let answer = try await APIClient(settings: .load()).ask(.ask, image: image, audioPCM: pcm)
+        return .result(value: answer)
+    }
+}
+
+enum SpokenQuestion {
+    enum Failure: LocalizedError {
+        case invalid, tooLong
+        var errorDescription: String? {
+            switch self {
+            case .invalid: "Use a recording with an audio track."
+            case .tooLong: "Record a question of 60 seconds or less."
+            }
+        }
+    }
+    static func decode(_ file: IntentFile) async throws -> Data {
+        if let url = file.fileURL, url.isFileURL { return try await pcm(from: url) }
+        // Shortcuts can also pass a memory-backed file. AVAssetReader needs a URL.
+        let suffix = file.type?.preferredFilenameExtension ?? "m4a"
+        let temp = URL.temporaryDirectory.appending(path: UUID().uuidString).appendingPathExtension(suffix)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        try file.data.write(to: temp, options: [.completeFileProtection, .withoutOverwriting])
+        return try await pcm(from: temp)
+    }
+    static func pcm(from url: URL) async throws -> Data {
+        let asset = AVURLAsset(url: url)
+        guard let track = try await asset.loadTracks(withMediaType: .audio).first else { throw Failure.invalid }
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 16_000, AVNumberOfChannelsKey: 1,
+            AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
+            AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false
+        ])
+        guard reader.canAdd(output) else { throw Failure.invalid }
+        reader.add(output)
+        guard reader.startReading() else { throw Failure.invalid }
+        defer { reader.cancelReading() }
+        var result = Data()
+        while let sample = output.copyNextSampleBuffer() {
+            try Task.checkCancellation()
+            guard let block = CMSampleBufferGetDataBuffer(sample) else { throw Failure.invalid }
+            let size = CMBlockBufferGetDataLength(block)
+            guard size <= 1_920_000 - result.count else { throw Failure.tooLong }
+            if size == 0 { continue }
+            var chunk = Data(count: size)
+            let status = chunk.withUnsafeMutableBytes { bytes in
+                CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: size, destination: bytes.baseAddress!)
+            }
+            guard status == noErr else { throw Failure.invalid }
+            result.append(chunk)
+        }
+        guard reader.status == .completed, !result.isEmpty else { throw Failure.invalid }
+        return result
     }
 }

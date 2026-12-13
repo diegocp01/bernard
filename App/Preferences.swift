@@ -41,7 +41,7 @@ struct PreferencesView: View {
                     }
                     if !error.isEmpty { Text(error).foregroundStyle(.red).font(.footnote) }
                 } header: { Text("Connection") } footer: {
-                    Text("Run ./Backend/start on your Mac. Enter its HTTPS address and BERNARD_TOKEN. Never enter your OpenAI key here. Turn off demo to use the server. Test sends the token to this address.")
+                    Text("Paste your Mac’s Wi-Fi pairing code in the token field to fill in its address, or enter a server URL and token. Test the connection, turn off demo and save. Keep your OpenAI key on the Mac.")
                 }
                 Section("Assistant") {
                     picker("Language", $form.language, ["English", "Spanish"])
@@ -50,8 +50,8 @@ struct PreferencesView: View {
                     TextField("My Style · How should I write?", text: $form.style, axis: .vertical).lineLimit(2...5)
                 }
                 Section("Models & voice") {
-                    picker("Text", $form.textModel, ["gpt-5.4-mini", "gpt-5.4"])
-                    picker("Vision", $form.visionModel, ["gpt-5.4-mini", "gpt-5.4"])
+                    picker("Text", $form.textModel, ["gpt-5.4-mini", "gpt-5.4", "gpt-6.3-astra"])
+                    picker("Vision", $form.visionModel, ["gpt-5.4-mini", "gpt-5.4", "gpt-6.3-astra"])
                     picker("Realtime", $form.realtimeModel, ["gpt-realtime-2.1", "gpt-realtime-2", "gpt-realtime"])
                     picker("Voice", $form.voice, ["marin", "cedar", "alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse"])
                     Toggle("Text-only voice replies", isOn: $form.textOnly)
@@ -71,7 +71,10 @@ struct PreferencesView: View {
                 }
             }
             .onChange(of: form.server) { usage = nil }
-            .onChange(of: token) { usage = nil }
+            .onChange(of: token) {
+                usage = nil
+                if let local = LocalPairing(token) { form.server = local.server }
+            }
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

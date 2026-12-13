@@ -54,13 +54,6 @@ public struct Usage: Decodable, Sendable {
     public let mock: Bool
 }
 
-private final class NoRedirects: NSObject, URLSessionTaskDelegate {
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
-}
-
 public struct APIClient: Sendable {
     let settings: Settings
     private let token: String?
@@ -69,19 +62,22 @@ public struct APIClient: Sendable {
         self.token = pairingToken
     }
 
-    private static let session = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)
     private func request<T: Decodable>(_ path: String, payload: [String: Any]? = nil) async throws -> T {
         let url = try settings.endpoint().appendingPathComponent(path)
         guard let bearer = token ?? Pairing.token(for: settings.server), !bearer.isEmpty,
               !bearer.hasPrefix("sk-"), !bearer.contains(where: { $0.isWhitespace }) else { throw ClientError.unpaired }
+        let local = LocalPairing(bearer)
+        if bearer.contains("|"), local?.server != settings.server { throw ClientError.unpaired }
+        let session = URLSession(configuration: .ephemeral, delegate: ServerTrust(local), delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 65)
-        req.setValue("Bearer " + bearer, forHTTPHeaderField: "Authorization")
+        req.setValue("Bearer " + (local?.token ?? bearer), forHTTPHeaderField: "Authorization")
         if let payload {
             req.httpMethod = "POST"
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: payload)
         }
-        let (data, response) = try await Self.session.data(for: req)
+        let (data, response) = try await session.data(for: req)
         switch (response as? HTTPURLResponse)?.statusCode {
         case 200: return try JSONDecoder().decode(T.self, from: data)
         case 401, 403: throw ClientError.denied
@@ -108,9 +104,13 @@ public struct APIClient: Sendable {
         return secret.value
     }
 
-    public func ask(_ action: AssistantAction, text: String = "", question: String = "", image: Data? = nil) async throws -> String {
+    public func ask(_ action: AssistantAction, text: String = "", question: String = "", image: Data? = nil, audioPCM: Data? = nil) async throws -> String {
         guard text.unicodeScalars.count <= 16000, question.unicodeScalars.count <= 8000,
               (image?.count ?? 0) <= 3 * 1024 * 1024 else { throw ClientError.oversized }
+        if let audioPCM {
+            guard action == .ask, !audioPCM.isEmpty, audioPCM.count % 2 == 0,
+                  audioPCM.count <= 1_920_000 else { throw ClientError.badInput }
+        }
         if settings.demo {
             try await Task.sleep(for: .milliseconds(350))
             return sample(action, text: text, hasImage: image != nil)
@@ -118,6 +118,10 @@ public struct APIClient: Sendable {
         struct Result: Decodable { let answer: String }
         var payload = preferences
         payload["model"] = image == nil ? settings.textModel : settings.visionModel
+        if let audioPCM {
+            payload["model"] = "gpt-6.3-astra"
+            payload["audio"] = audioPCM.base64EncodedString()
+        }
         payload["action"] = action.rawValue
         payload["text"] = text
         payload["question"] = question

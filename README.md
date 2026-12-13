@@ -8,6 +8,8 @@ A personal iPhone assistant for editing selected text, asking about your screen 
 | Mac with Xcode | Open `Bernard.xcodeproj`, sign the app and install on your iPhone. |
 | iPhone | Pair in Bernard → Settings, then configure your [writing action](Writing.md), [Action Button](#action-button) and [voice trigger](Voice.md). |
 
+For a temporary server on the MacBook running Xcode, use [same-Wi-Fi pairing](Mac/README.md#temporary-wi-fi-server) instead of installing the login agent.
+
 ## Install on iPhone
 
 1. Use Xcode 27 with the iOS 27 SDK. The app targets iPhone on iOS 18 or newer. Full display sharing requires a supported physical iPhone running iOS 27+. Open the included project and let Swift Package Manager resolve WebRTC. XcodeGen is optional.
@@ -30,6 +32,10 @@ For a hardware shortcut create **Fix Selection** with **Get Clipboard → Edit T
 3. Add **Show Result** with the Bernard answer. Optionally add **Copy to Clipboard** or **Speak Text** with the same variable. Run once unlocked and review permission prompts.
 4. Go to **Settings → Action Button → Shortcut → Choose a Shortcut → Ask Screen**. Hold the button over a harmless page. The result is text, so you can copy it into any editor. The app and gateway do not save the screenshot. Shortcuts and the host app control their own temporary data.
 5. For one-tap replies, duplicate the shortcut, remove the dictation step, set Action to **What should I reply?** and clear Question. Other options include Explain, Summarize, Translate and Fact-check using web search. Search may share derived queries with search providers. Avoid sensitive data.
+
+## Send a recording directly to Astra
+
+Use **Record Audio → Ask Bernard with Audio → Show Result** in Shortcuts. Optionally run **Take Screenshot** before recording and pass that image into the Screenshot field. Choose **Speak Text** after the answer to have iOS read it aloud. [Audio setup and privacy](Voice.md#one-question-with-gpt-63-astra)
 
 ## Voice and live sharing
 
