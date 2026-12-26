@@ -5,6 +5,22 @@
 3. To ask about another app, start screen sharing in Bernard on an iPhone running iOS 27 or later. Confirm the system picker. Wait for the sharing indicator, switch apps and ask “What should I reply to the message on my screen?” Keep the content visible until Bernard answers.
 4. Stop screen sharing and end the voice conversation separately. Stopping one leaves the other available. Check the iOS capture and microphone indicators before opening sensitive content.
 
+## Type, speak and review
+
+**Live** starts a text conversation with WebRTC audio disabled. **Talk** starts the same session with the microphone on. Use the microphone icon to switch mid-conversation. When the mic is on, typing does not mute it. Muting disables incoming and outgoing audio. **Interrupt** stops an answer. **End Live** clears the temporary thread, including draft suggestions. Copy anything you want to keep first. The main editor and optional history stay separate.
+
+Bernard can propose an edit, a message draft, or a Maps or Google search. Inspect the entire proposal. **Continue** approves that one action. Only send a message yourself in the system composer. **Cancel** discards the proposal. [Optional Xcode controls](README.md#optional-developer-phone-controls) add a small set of system-app actions.
+
+## Three screen options
+
+After approving iOS screen sharing, choose how much context to provide.
+
+- **On request** is the Live default. Ask about what is visible while you are viewing it. Voice is easiest when another app is in front.
+- **Each question** adds the latest available frame to typed or spoken turns. Typing in Bernard usually shows Bernard itself.
+- **Watch 30s** asks for confirmation, then samples while Bernard is in the background. Switch apps and show the steps. Up to ten changed frames, at most one every three seconds, go directly to OpenAI. Busy turns can skip frames. Sampling stops on return, timeout, stopping the share or ending Live. Return and ask about the previous app. This sends still frames, so quick transitions can be missed. Hide sensitive content including notifications. To stop from another app, use the iOS capture indicator.
+
+Stopping Watch leaves iOS sharing active. Stop sharing separately. Ending Live discards the conversation on the phone. Data already sent is subject to the service’s retention policies. Additional image inputs incur API usage.
+
 ## Hands-free launch
 
 1. In Shortcuts, create a shortcut containing Bernard’s **Talk to Bernard** action. Name it **Start Bernard** and run it once to check microphone permission.
@@ -15,9 +31,9 @@ Voice launch opens Bernard. iOS may require unlocking. For an immediate view of 
 
 ## Privacy and cost
 
-- During a live voice session, microphone audio streams directly to OpenAI, including background sounds. Text-only replies still use the mic. The app uses a [short-lived WebRTC credential](https://developers.openai.com/api/docs/guides/realtime-webrtc) from your server. Calls end after five minutes or earlier if interrupted by a connection failure. Each credential counts against the server’s estimated budget. Actual OpenAI charges vary.
-- [ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-on-ios) supplies the most recent display buffer in memory. Sharing alone sends no video. During a spoken turn the model decides whether the question needs a screen image. Recognition can make mistakes. Avoid sharing private notifications, passwords or other people’s sensitive information.
-- The [Realtime tool call](https://developers.openai.com/api/docs/guides/realtime-conversations) can request one compressed frame per spoken turn during the same sharing session. An identical JPEG in the same session reuses the previous image. Screen content already sent can remain in the ongoing conversation after sharing stops. End the voice session to start fresh. Small text may be hard to read under WebRTC message limits.
+- During a live voice session, microphone audio streams directly to OpenAI, including background sounds. The text-only reply setting changes output. Use Live or the mute button to keep the mic off. The app uses a [short-lived WebRTC credential](https://developers.openai.com/api/docs/guides/realtime-webrtc) from your server. Calls end after five minutes or earlier if interrupted by a connection failure. Each credential counts against the server’s estimated budget. Actual OpenAI charges vary.
+- [ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-on-ios) supplies the most recent display buffer in memory. Sharing alone sends no video. In the default Live mode the model decides whether a question needs a screen image. Recognition can make mistakes. Avoid sharing private notifications, passwords or other people’s sensitive information.
+- The [Realtime tool call](https://developers.openai.com/api/docs/guides/realtime-conversations) can request one compressed frame per question during the same sharing session. An identical JPEG in the same session reuses the previous image. Screen content already sent can remain in the ongoing conversation after sharing stops. End the voice session to start fresh. Small text may be hard to read under WebRTC message limits.
 - The simulator lacks the iPhone capture framework. Earlier iOS versions use the one-shot screenshot shortcut. Apple deprecated the legacy [ReplayKit picker](https://developer.apple.com/documentation/replaykit/rpsystembroadcastpickerview) and [broadcast sample handler](https://developer.apple.com/documentation/replaykit/rpbroadcastsamplehandler). This project omits the separate broadcast extension.
 
 ## Physical-device checks still required

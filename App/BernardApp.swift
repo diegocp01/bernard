@@ -1,6 +1,7 @@
 import SwiftUI
 import BernardCore
 import PhotosUI
+import MessageUI
 
 @main
 struct BernardApp: App {
@@ -24,13 +25,15 @@ struct Home: View {
     @State private var pending = false
     @State private var error = ""
     @State private var sheet: Panel?
-    @State private var animate = false
+    @State private var runnerRequest: RunnerRequest?
+    @State private var example: PhoneAction?
+    @State private var messageBody = ""
+    @Environment(\.openURL) private var openURL
     @State private var confirmShare = false
     @State private var history: [Entry] = LocalHistory.load()
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.scenePhase) private var phase
-    enum Panel: Int, Identifiable { case settings, history, guide
+    enum Panel: Int, Identifiable { case settings, history, guide, message
         var id: Int { rawValue }
     }
     var background: Color {
@@ -39,12 +42,33 @@ struct Home: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
-                if screen.active {
+                if let request = runnerRequest {
+                    Button("Starting phone action…") { runnerRequest = nil }
+                        .accessibilityIdentifier("bernard.approved")
+                        .accessibilityValue(request.encoded)
+                        .task(id: request.id) {
+                            try? await Task.sleep(for: .seconds(8))
+                            if runnerRequest?.id == request.id {
+                                runnerRequest = nil
+                                error = "Controls timed out. Restart the Bernard Control test in Xcode."
+                            }
+                        }
+                }
+                if screen.active && !voice.active {
                     Button(role: .destructive) { screen.stop() } label: {
                         Label("Stop sharing screen", systemImage: "stop.circle.fill").font(.subheadline.bold())
                     }.buttonStyle(.bordered)
                 }
-                if voice.active || result == nil && !pending {
+                if voice.active {
+                    LivePanel(voice: voice, sharing: screen.active, draft: draft, run: perform)
+                } else if let example {
+                    Spacer()
+                    ActionReview(action: example, approve: {
+                        self.example = nil
+                        perform(example)
+                    }, cancel: { self.example = nil }).padding(.horizontal)
+                    Spacer()
+                } else if result == nil && !pending {
                     hero
                 } else if pending {
                     Spacer()
@@ -62,7 +86,7 @@ struct Home: View {
                 if !voice.active && !voice.status.isEmpty {
                     Text(voice.status).font(.footnote).foregroundStyle(.secondary).padding(.horizontal)
                 }
-                if !voice.active {
+                if !voice.active && example == nil {
                     composer
                 }
                 controls
@@ -90,6 +114,7 @@ struct Home: View {
         }
         .sheet(item: $sheet) { panel in
             switch panel {
+            case .message: MessageDraft(bodyText: messageBody).ignoresSafeArea()
             case .settings: PreferencesView(settings: $settings)
             case .guide: GuideView()
             case .history: historyView
@@ -99,8 +124,9 @@ struct Home: View {
             Button("Continue") { screen.start() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("While sharing, a typed request includes the latest screen. In a voice session, Bernard can send a frame to OpenAI when you ask about the screen. Hide sensitive information first.")
+            Text("While sharing, a typed request includes the latest screen. In Live, Bernard sends a frame to OpenAI when asked about the screen or with each question if you turn that on. Hide sensitive information first.")
         }
+        .onChange(of: screen.sessionID) { voice.follow = false; voice.stopWatch() }
         .onChange(of: settings.historyEnabled) {
             if !settings.historyEnabled { clearHistory() }
         }
@@ -129,29 +155,23 @@ struct Home: View {
     var hero: some View {
         GeometryReader { geo in
             let compact = geo.size.height < 275
-            let size = min(230, max(56, geo.size.height * (voice.active ? 0.35 : 0.48)))
+            let size = min(230, max(56, geo.size.height * 0.44))
             VStack(spacing: compact ? 6 : 15) {
                 Spacer(minLength: 0)
                 if geo.size.height > 140 {
                     Image("Iris").resizable().scaledToFit().frame(width: size, height: size)
                         .shadow(color: .indigo.opacity(0.24), radius: 26, y: 16)
-                        .scaleEffect(voice.active && animate ? 1.045 : 1)
-                        .onChange(of: voice.active, initial: true) {
-                            if voice.active && !reduce {
-                                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { animate = true }
-                            } else { animate = false }
-                        }
                         .accessibilityHidden(true)
                 }
-                if voice.active {
-                    Text(voice.status).font(.title2.bold())
-                    ScrollView { Text(voice.transcript).font(.title3).textSelection(.enabled).padding(.horizontal, 26) }
-                        .frame(maxHeight: geo.size.height * 0.38)
-                    Button("Interrupt", systemImage: "hand.raised") { voice.interrupt() }.buttonStyle(.bordered)
-                } else {
+                Group {
                     Text(screen.active ? "What’s on screen?" : "How can I help?")
                         .font(.system(compact ? .title2 : .largeTitle, design: .rounded, weight: .semibold))
                         .minimumScaleFactor(0.7).lineLimit(1)
+                    if RunnerMode.enabled && runnerRequest == nil {
+                        Button("Try opening Settings", systemImage: "hand.tap") {
+                            example = PhoneAction(kind: .open, value: "Settings")
+                        }.font(.subheadline).accessibilityIdentifier("runner.example")
+                    }
                     if settings.demo {
                         Button { sheet = .settings } label: {
                             HStack(spacing: 6) {
@@ -258,25 +278,67 @@ struct Home: View {
             Button {
                 if voice.active { voice.stop() } else { talk() }
             } label: {
-                Label(voice.active ? "End voice" : "Talk", systemImage: voice.active ? "phone.down.fill" : "waveform")
+                Label(voice.active ? "End Live" : "Talk", systemImage: voice.active ? "phone.down.fill" : "waveform")
                     .frame(maxWidth: .infinity, minHeight: 54).foregroundStyle(.white)
                     .background(voice.active ? Color.red : .indigo, in: Capsule())
+            }
+            .disabled(pending)
+            if !voice.active {
+                Button {
+                    talk(typing: true)
+                } label: {
+                    Label("Live", systemImage: "bubble.left.and.text.bubble.right.fill")
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .foregroundStyle(.indigo).background(.indigo.opacity(0.12), in: Capsule())
+                }.accessibilityLabel("Live text chat").disabled(pending)
             }
             Button {
                 if screen.active { screen.stop() }
                 else if image != nil { error = "Remove the attached image before sharing." }
                 else { dismissKeyboard(); confirmShare = true }
             } label: {
-                Label(screen.active ? "Stop sharing" : "Share screen", systemImage: screen.active ? "stop.fill" : "rectangle.on.rectangle")
+                Label(screen.active ? "Stop sharing" : (voice.active ? "Share screen" : "Screen"), systemImage: screen.active ? "stop.fill" : "rectangle.on.rectangle")
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(.regularMaterial, in: Capsule()).foregroundStyle(screen.active ? Color.red : .primary)
             }
         }.font(.headline).lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 18)
     }
-    func talk() {
+    func perform(_ item: PhoneAction) {
+        guard item.valid else { return }
+        error = ""
+        switch item.kind {
+        case .draft:
+            voice.stop()
+            undo = (draft, item.value)
+            draft = item.value
+            result = nil
+            action = .ask
+            selection = nil
+        case .message:
+            guard MFMessageComposeViewController.canSendText() else {
+                error = "Messages is unavailable on this device."
+                return
+            }
+            messageBody = item.value
+            sheet = .message
+        case .maps, .web:
+            if let url = item.searchURL {
+                openURL(url) { accepted in
+                    if !accepted { error = "Couldn’t open this search." }
+                }
+            }
+        default:
+            guard RunnerMode.enabled else { return }
+            runnerRequest = RunnerRequest(item)
+        }
+    }
+    func talk(typing: Bool = false) {
         dismissKeyboard()
+        guard !pending else { return }
         if settings.demo { sheet = .settings; return }
-        Task { await voice.start(settings: settings, screen: screen) }
+        error = ""
+        example = nil
+        Task { await voice.start(settings: settings, screen: screen, typing: typing) }
     }
     func dismissKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

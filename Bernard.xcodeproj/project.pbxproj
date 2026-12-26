@@ -12,10 +12,12 @@
 		1297CACD1AA87DED4F4F26D1 /* BernardControls.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 332D06D7FFC988DFE7314A8B /* BernardControls.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		14EF57231AD7764466374E02 /* StartVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DE21055A128659EB71E0785 /* StartVoice.swift */; };
 		21282EF751FDE64143EDA045 /* BernardWriting.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0B385B54BA8CA90A078F519F /* BernardWriting.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		22954734068A085DAC208A49 /* PhoneControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55F9ED8802561191CBF244D /* PhoneControls.swift */; };
 		277BDE493B0C8349E6DE0BEE /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 924F3ED3DFA76794B7DB026F /* WebRTC */; };
 		315ACE8761C6BC5BEDF67F39 /* ScreenSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87AD8262AD01408AAFF94A7F /* ScreenSession.swift */; };
 		4A98736BA4C1703893240471 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B34582172B1349F5535BAE /* History.swift */; };
 		51C991DC6162ED64E8835578 /* StartVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DE21055A128659EB71E0785 /* StartVoice.swift */; };
+		6234FB33F46151D03E1A849E /* PhoneAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC02C654D514616435B9F562 /* PhoneAction.swift */; };
 		66217559473932C087028327 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FBAD7BFAD9A2BD4A5102175 /* Snapshot.swift */; };
 		67AA7AD26E758392C09FE706 /* BernardCore in Frameworks */ = {isa = PBXBuildFile; productRef = DF35B5E6533516A3137FC807 /* BernardCore */; };
 		696FD37DB77809C1B3BAD3A5 /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A996EBEB5F39BC49263134C /* Editor.swift */; };
@@ -23,14 +25,17 @@
 		A7772B0CFF8A09256ABE6617 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = BA907CCC07A77E146C03A177 /* WebRTC */; };
 		ADC4424680B8FB583F1B3C54 /* BernardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 00F180F4DC1F24D016ACB930 /* BernardCore */; };
 		B19DCD49E1084A82A4E85ED9 /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A20B38758078D08053E6818 /* CoreTests.swift */; };
+		B38A7263DF71B18BD86664A1 /* LivePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0F6A520C53A07FA854D6759 /* LivePanel.swift */; };
 		C0744B377670A160358A427D /* BernardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 987DFDF5D522365C34981BFA /* BernardCore */; };
 		C1AECFA3373D7A28F1A06CDA /* BernardControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0A93F77A8B06BA1F5CA7D6 /* BernardControl.swift */; };
 		C62A84507C3DBC4A4496A562 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FBAD7BFAD9A2BD4A5102175 /* Snapshot.swift */; };
 		C9E4EA02B317CB5E7DE090DA /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2C84B737AB33726E4505BE9 /* Intents.swift */; };
+		D7B803A17611B7E977049E2E /* PhoneAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC02C654D514616435B9F562 /* PhoneAction.swift */; };
 		DE3184C85FC0E605B40A6C29 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FBAD7BFAD9A2BD4A5102175 /* Snapshot.swift */; };
 		DEBA9DF65C35F07FD6B231A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 464BB16430EB3034B0F4A164 /* Assets.xcassets */; };
 		E5FC0710CBE143C2A2516AF2 /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A996EBEB5F39BC49263134C /* Editor.swift */; };
 		EDB94A4A7528A5E6277EC15B /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2C84B737AB33726E4505BE9 /* Intents.swift */; };
+		EFDE82EC0CBF00A9E5EEA6F8 /* PhoneAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC02C654D514616435B9F562 /* PhoneAction.swift */; };
 		F275661DB0A89EE2F153ECD2 /* ActionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B5F687116963F1DB12B2A32 /* ActionViewController.swift */; };
 		F7F4BA68FE3C0C2FB09C148E /* VoiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 666DADDF026F6D385F850807 /* VoiceTests.swift */; };
 		F8A266010404010159AEBB4A /* StartVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DE21055A128659EB71E0785 /* StartVoice.swift */; };
@@ -45,6 +50,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 32A443EA38BC0AECFA5FB258;
 			remoteInfo = BernardWriting;
+		};
+		6CA99CFEBA19764C536F2C72 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 89EA4ED62B5795D713C114B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 73E8911828DC3A5D84FBC093;
+			remoteInfo = Bernard;
 		};
 		96D7315F7733D47333B91B06 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -87,9 +99,13 @@
 		88C1ED88723FB19FEFD4AE1A /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		B6B34582172B1349F5535BAE /* History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = History.swift; sourceTree = "<group>"; };
 		C836213E70D0000275E8CCC8 /* BernardTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BernardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC02C654D514616435B9F562 /* PhoneAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneAction.swift; sourceTree = "<group>"; };
 		D9D53966A885ED2D74E09AA3 /* VoiceSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSession.swift; sourceTree = "<group>"; };
 		DD808D3CD956A9325824DDA8 /* Bernard.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Bernard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E2C84B737AB33726E4505BE9 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		E55F9ED8802561191CBF244D /* PhoneControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneControls.swift; sourceTree = "<group>"; };
+		F0F6A520C53A07FA854D6759 /* LivePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePanel.swift; sourceTree = "<group>"; };
+		F5305C875B535497F8CDE838 /* PhoneControls.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PhoneControls.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,6 +145,7 @@
 				332D06D7FFC988DFE7314A8B /* BernardControls.appex */,
 				C836213E70D0000275E8CCC8 /* BernardTests.xctest */,
 				0B385B54BA8CA90A078F519F /* BernardWriting.appex */,
+				F5305C875B535497F8CDE838 /* PhoneControls.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -144,6 +161,7 @@
 		76EDC0B8ECED04E9A823DB30 /* Common */ = {
 			isa = PBXGroup;
 			children = (
+				CC02C654D514616435B9F562 /* PhoneAction.swift */,
 				0FBAD7BFAD9A2BD4A5102175 /* Snapshot.swift */,
 				0DE21055A128659EB71E0785 /* StartVoice.swift */,
 			);
@@ -158,6 +176,7 @@
 				76EDC0B8ECED04E9A823DB30 /* Common */,
 				BF59DBD2B2CDA37CC47E26EE /* Controls */,
 				8FAC7B6F2A71D5297D122AEC /* Packages */,
+				FA2D11421882A4A354D1389F /* PhoneControls */,
 				CCDFA891CA3C5B982DD9A976 /* Tests */,
 				0C73C8B112393B410E38C65E /* Products */,
 			);
@@ -179,6 +198,7 @@
 				5A996EBEB5F39BC49263134C /* Editor.swift */,
 				B6B34582172B1349F5535BAE /* History.swift */,
 				E2C84B737AB33726E4505BE9 /* Intents.swift */,
+				F0F6A520C53A07FA854D6759 /* LivePanel.swift */,
 				88C1ED88723FB19FEFD4AE1A /* Preferences.swift */,
 				87AD8262AD01408AAFF94A7F /* ScreenSession.swift */,
 				D9D53966A885ED2D74E09AA3 /* VoiceSession.swift */,
@@ -201,6 +221,14 @@
 				666DADDF026F6D385F850807 /* VoiceTests.swift */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		FA2D11421882A4A354D1389F /* PhoneControls */ = {
+			isa = PBXGroup;
+			children = (
+				E55F9ED8802561191CBF244D /* PhoneControls.swift */,
+			);
+			path = PhoneControls;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -286,6 +314,24 @@
 			productReference = DD808D3CD956A9325824DDA8 /* Bernard.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B7158E5369D03771D1FC8562 /* PhoneControls */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9DCFE4B57CBFE9613172D632 /* Build configuration list for PBXNativeTarget "PhoneControls" */;
+			buildPhases = (
+				6060B2AF0999ECF3F3B7ED4E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				96B3C83FCC74B9086056E3C4 /* PBXTargetDependency */,
+			);
+			name = PhoneControls;
+			packageProductDependencies = (
+			);
+			productName = PhoneControls;
+			productReference = F5305C875B535497F8CDE838 /* PhoneControls.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -306,6 +352,10 @@
 					};
 					73E8911828DC3A5D84FBC093 = {
 						ProvisioningStyle = Automatic;
+					};
+					B7158E5369D03771D1FC8562 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 73E8911828DC3A5D84FBC093;
 					};
 				};
 			};
@@ -331,6 +381,7 @@
 				32A443EA38BC0AECFA5FB258 /* BernardWriting */,
 				578F3DDCA9651C97A642A648 /* BernardControls */,
 				3D4F4905CCA7AAB7248C2F4D /* BernardTests */,
+				B7158E5369D03771D1FC8562 /* PhoneControls */,
 			);
 		};
 /* End PBXProject section */
@@ -364,6 +415,8 @@
 				696FD37DB77809C1B3BAD3A5 /* Editor.swift in Sources */,
 				4A98736BA4C1703893240471 /* History.swift in Sources */,
 				C9E4EA02B317CB5E7DE090DA /* Intents.swift in Sources */,
+				B38A7263DF71B18BD86664A1 /* LivePanel.swift in Sources */,
+				EFDE82EC0CBF00A9E5EEA6F8 /* PhoneAction.swift in Sources */,
 				F9DA114118D71C26FCD53A73 /* Preferences.swift in Sources */,
 				315ACE8761C6BC5BEDF67F39 /* ScreenSession.swift in Sources */,
 				66217559473932C087028327 /* Snapshot.swift in Sources */,
@@ -379,11 +432,21 @@
 				B19DCD49E1084A82A4E85ED9 /* CoreTests.swift in Sources */,
 				E5FC0710CBE143C2A2516AF2 /* Editor.swift in Sources */,
 				EDB94A4A7528A5E6277EC15B /* Intents.swift in Sources */,
+				6234FB33F46151D03E1A849E /* PhoneAction.swift in Sources */,
 				6CB9386919360199BEE05568 /* ScreenSession.swift in Sources */,
 				DE3184C85FC0E605B40A6C29 /* Snapshot.swift in Sources */,
 				F8A266010404010159AEBB4A /* StartVoice.swift in Sources */,
 				1181838CC3EF37111B5832A4 /* VoiceSession.swift in Sources */,
 				F7F4BA68FE3C0C2FB09C148E /* VoiceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6060B2AF0999ECF3F3B7ED4E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7B803A17611B7E977049E2E /* PhoneAction.swift in Sources */,
+				22954734068A085DAC208A49 /* PhoneControls.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -399,6 +462,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		96B3C83FCC74B9086056E3C4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 73E8911828DC3A5D84FBC093 /* Bernard */;
+			targetProxy = 6CA99CFEBA19764C536F2C72 /* PBXContainerItemProxy */;
+		};
 		A61CBA526E55C0989024A21A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 32A443EA38BC0AECFA5FB258 /* BernardWriting */;
@@ -427,6 +495,23 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		036893691EE0E33CCEE3B72B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BERNARD_ID).phonecontrols";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Bernard;
+			};
+			name = Release;
 		};
 		193E3DC8E5C178A1706DF0DD /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -460,6 +545,23 @@
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3FA1291D4B297D7102493852 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BERNARD_ID).phonecontrols";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Bernard;
 			};
 			name = Debug;
 		};
@@ -534,7 +636,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -657,7 +759,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -720,6 +822,15 @@
 			buildConfigurations = (
 				AAA0BDB86FE3A188A851C09F /* Debug */,
 				DE7D307E0237403113605DD3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9DCFE4B57CBFE9613172D632 /* Build configuration list for PBXNativeTarget "PhoneControls" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3FA1291D4B297D7102493852 /* Debug */,
+				036893691EE0E33CCEE3B72B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

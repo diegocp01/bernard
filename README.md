@@ -10,6 +10,19 @@ A personal iPhone assistant for editing selected text, asking about your screen 
 
 For a temporary server on the MacBook running Xcode, use [same-Wi-Fi pairing](Mac/README.md#temporary-wi-fi-server) instead of installing the login agent.
 
+## Try Live
+
+- Pair with a live Mac server. Tap **Live** to start with the microphone off, or **Talk** to use voice. Type and speak in the same five-minute conversation. Tap the microphone to switch. Typed questions get quiet replies.
+- Write a draft on the home screen, then tap **Live → Use my draft**. Adjust the request, send it and review the suggestion. **Continue** opens the revised text in Bernard with Undo. The existing selection menu, writing actions, Share extension and Shortcuts still work.
+- Try “Find bakeries in Lisbon in Maps” or “Draft a message saying I’ll be ten minutes late.” Review the search term or message first. Maps and web searches open a destination after approval. Messages lets you choose the recipient and send. Bernard never sends it for you.
+- Tap **Screen**, approve iOS sharing and start **Live**. Choose **Watch 30s**, confirm, then switch to another app. Come back to Bernard and ask “What happened in the app I just showed you?” Check the frame count. With no frames, try again on a supported screen. The [voice and screen guide](Voice.md) covers privacy and stopping.
+
+### Optional developer phone controls
+
+In Xcode, sign **PhoneControls** with the same team as Bernard. Select **Bernard Control**, select a connected developer iPhone and press **⌘U**. Keep the Xcode test running. Try **Try opening Settings → Continue** first. Then try “Open Calendar,” “Scroll down in Safari,” “Find Bluetooth in Settings,” or “Calculate 25 times 12.” The app shows one proposal at a time. Return to Bernard to approve it. Stop the test in Xcode to end the session early.
+
+The runner uses [Apple’s UI testing framework](https://developer.apple.com/documentation/xcuiautomation) for up to five minutes. It checks Bernard’s own confirmation control while Bernard is in front. Each approved request expires after eight seconds. It opens only the listed system apps, scrolls once, enters a Settings search, or taps basic Calculator keys. Calculator clears the current expression. Use English labels for Calculator and the main Settings screen for search. UI differences, missing apps, permissions and changed layouts can stop the test. Xcode can collect test diagnostics, so use non-sensitive examples. This is experimental and requires a separate development profile. Ordinary launches have no runner. There is no general remote-control service, arbitrary tap tool or automatic sending.
+
 ## Install on iPhone
 
 1. Use Xcode 27 with the iOS 27 SDK. The app targets iPhone on iOS 18 or newer. Full display sharing requires a supported physical iPhone running iOS 27+. Open the included project and let Swift Package Manager resolve WebRTC. XcodeGen is optional.

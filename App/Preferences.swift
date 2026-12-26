@@ -124,6 +124,13 @@ struct GuideView: View {
     }
     var guide: some View {
         List {
+            Section("Live assistance") {
+                Text("Tap Live to type with the microphone off, or Talk to start by voice. Switch with the microphone button. Try “Draft a text saying I’m ten minutes late” or “Find a bakery in Maps.”")
+                Text("Review actions before continuing. With an approved screen share, you can include a frame with every question. Stop sharing before opening private content.")
+                if RunnerMode.enabled {
+                    Text("Xcode controls are active for up to five minutes. Try “Open Calendar” or “Find Bluetooth in Settings.”")
+                }
+            }
             Section("Edit a selection") {
                 Text("In Bernard, select text in the input field and choose Bernard → Proofread or Rewrite. Review the result before tapping Replace.")
                 Text("In another app, select text → Share → Bernard. Pick an edit and tap Copy & Close. Select the original and paste. Pin Bernard under Edit Actions in the Share sheet.")
